@@ -460,6 +460,13 @@ function showNearbyCustomers(center) {
   var arrivalList = [];
   var routeList = [];
 
+  // 현재 검색어 및 담당자 필터 가져오기
+  var keyword = document.getElementById("searchBox").value.toLowerCase().trim();
+
+  var checked = Array.from(
+    document.querySelectorAll('#personFilterBox input[type="checkbox"]:checked')
+  ).map(el => el.value);
+
   customers.forEach(c => {
 
     if (
@@ -471,6 +478,24 @@ function showNearbyCustomers(center) {
 
     var obj = customerMarkers.find(m => m.data === c);
     if (!obj) return;
+
+    // 현재 담당자 및 검색 조건 확인
+    var personMatch = checked.includes(c.person);
+
+    var searchText = `
+      ${c.name}
+      ${c.company}
+      ${c.person}
+    `.toLowerCase();
+
+    var searchMatch = searchText.includes(keyword);
+
+    // 현재 필터 조건에 맞지 않는 고객은 추천 대상에서 제외
+    if (!personMatch || !searchMatch) {
+      obj.marker.setIcon(defaultIcon);
+      map.removeLayer(obj.marker);
+      return;
+    }
 
     var routeDist = distanceToSegment(
       [c.lat, c.lng],
