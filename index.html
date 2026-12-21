@@ -268,17 +268,17 @@ var totalCount = customers.length;
 var headerHtml = `
 <label style="display:block; font-size:14px; font-weight:bold; margin-bottom:6px;">
   <input type="checkbox" id="selectAllPerson" checked onchange="toggleAllPerson(this)" style="transform:scale(1.3); margin-right:6px;">
-  전체 <span style="color:#888; font-weight:normal;">(${totalCount})</span>
+  전체 전체 <span id="totalMarkerCount" style="color:#888; font-weight:normal;">(${totalCount})</span>
 </label>
 `;
 
 document.getElementById("personFilterBox").insertAdjacentHTML("beforebegin", headerHtml);
 
-personSet.forEach(p => {
+Array.from(personSet).forEach((p, index) => {
 box.innerHTML += `
   <label style="display:block; font-size:14px; line-height:22px;">
     <input type="checkbox" value="${p}" checked onchange="filterByPersonMulti()" style="transform:scale(1.3); margin-right:6px;" />
-    ${p} <span style="color:#888;">(${personCount[p]})</span>
+    ${p} <span id="personCount_${index}" style="color:#888;">(${personCount[p]})</span>
   </label>
 `;
 });
@@ -322,15 +322,22 @@ function updateCustomerVisibility() {
     document.querySelectorAll('#personFilterBox input[type="checkbox"]:checked')
   ).map(el => el.value);
 
-  // 3. 모든 고객을 대상으로 표시 여부 결정
+  // 3. 담당자별 검색 결과 수 초기화
+  var visibleCounts = {};
+
+  Array.from(personSet).forEach(p => {
+    visibleCounts[p] = 0;
+  });
+
+  var totalVisible = 0;
+
+  // 4. 모든 고객의 표시 여부 및 담당자별 수 계산
   customerMarkers.forEach(obj => {
 
     var c = obj.data;
 
-    // 담당자 조건
     var personMatch = checked.includes(c.person);
 
-    // 검색 조건
     var searchText = `
       ${c.name}
       ${c.company}
@@ -339,16 +346,34 @@ function updateCustomerVisibility() {
 
     var searchMatch = searchText.includes(keyword);
 
-    // 두 조건을 모두 만족하는 경우만 표시
     if (personMatch && searchMatch) {
+
       map.addLayer(obj.marker);
+
+      visibleCounts[c.person]++;
+      totalVisible++;
+
     } else {
+
       map.removeLayer(obj.marker);
+
     }
 
   });
-}
 
+  // 5. 전체 마커 수 업데이트
+  document.getElementById("totalMarkerCount").textContent =
+    `(${totalVisible})`;
+
+  // 6. 담당자별 마커 수 업데이트
+  Array.from(personSet).forEach((p, index) => {
+
+    document.getElementById(`personCount_${index}`).textContent =
+      `(${visibleCounts[p]})`;
+
+  });
+
+}
 
 // 검색창 입력 시 실행
 function searchCustomers() {
@@ -584,17 +609,47 @@ function getDistance(lat1, lon1, lat2, lon2) {
 
 function distanceToSegment(p, v, w) {
 
-  function sqr(x){return x*x;}
-  function dist2(a,b){return sqr(a[0]-b[0])+sqr(a[1]-b[1]);}
+  // 평균 위도를 기준으로 경도 거리 보정
+  var meanLat = (p[0] + v[0] + w[0]) / 3;
+  var lngFactor = Math.cos(meanLat * Math.PI / 180);
 
-  let l2 = dist2(v,w);
-  if(l2===0) return Math.sqrt(dist2(p,v));
+  // 위도와 경도를 km 단위의 평면 좌표로 변환
+  function convert(point) {
+    return [
+      point[0] * 111,
+      point[1] * 111 * lngFactor
+    ];
+  }
 
-  let t=((p[0]-v[0])*(w[0]-v[0])+(p[1]-v[1])*(w[1]-v[1]))/l2;
-  t=Math.max(0,Math.min(1,t));
+  var P = convert(p);
+  var V = convert(v);
+  var W = convert(w);
 
-  let proj=[v[0]+t*(w[0]-v[0]), v[1]+t*(w[1]-v[1])];
-  return Math.sqrt(dist2(p,proj)) * 111;
+  function sqr(x) { return x * x; }
+
+  function dist2(a, b) {
+    return sqr(a[0] - b[0]) + sqr(a[1] - b[1]);
+  }
+
+  var l2 = dist2(V, W);
+
+  if (l2 === 0) {
+    return Math.sqrt(dist2(P, V));
+  }
+
+  var t = (
+    (P[0] - V[0]) * (W[0] - V[0]) +
+    (P[1] - V[1]) * (W[1] - V[1])
+  ) / l2;
+
+  t = Math.max(0, Math.min(1, t));
+
+  var proj = [
+    V[0] + t * (W[0] - V[0]),
+    V[1] + t * (W[1] - V[1])
+  ];
+
+  return Math.sqrt(dist2(P, proj));
 }
 
 function clearRoute() {
