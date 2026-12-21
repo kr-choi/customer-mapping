@@ -307,29 +307,61 @@ customers.forEach(c => {
   });
 });
 
+
 /* =========================
-   검색 기능 (추가)
+   통합 검색 및 담당자 필터
 ========================= */
-function searchCustomers() {
 
-  var keyword = document.getElementById("searchBox").value.toLowerCase();
+function updateCustomerVisibility() {
 
+  // 1. 검색어 가져오기
+  var keyword = document.getElementById("searchBox").value.toLowerCase().trim();
+
+  // 2. 선택된 담당자 가져오기
+  var checked = Array.from(
+    document.querySelectorAll('#personFilterBox input[type="checkbox"]:checked')
+  ).map(el => el.value);
+
+  // 3. 모든 고객을 대상으로 표시 여부 결정
   customerMarkers.forEach(obj => {
 
-    var text = `
-      ${obj.data.name}
-      ${obj.data.company}
-      ${obj.data.person}
+    var c = obj.data;
+
+    // 담당자 조건
+    var personMatch = checked.includes(c.person);
+
+    // 검색 조건
+    var searchText = `
+      ${c.name}
+      ${c.company}
+      ${c.person}
     `.toLowerCase();
 
-    if (text.includes(keyword)) {
+    var searchMatch = searchText.includes(keyword);
+
+    // 두 조건을 모두 만족하는 경우만 표시
+    if (personMatch && searchMatch) {
       map.addLayer(obj.marker);
     } else {
       map.removeLayer(obj.marker);
     }
+
   });
 }
 
+
+// 검색창 입력 시 실행
+function searchCustomers() {
+  updateCustomerVisibility();
+}
+
+
+// 담당자 필터 변경 시 실행
+function filterByPersonMulti() {
+  updateCustomerVisibility();
+
+  document.getElementById("recommendBox").style.display = "none";
+}
 /* =========================
    FILTER FUNCTIONS
 ========================= */
@@ -342,28 +374,6 @@ function toggleAllPerson(el) {
   });
 
   filterByPersonMulti();
-}
-
-function filterByPersonMulti() {
-
-  var checked = Array.from(
-    document.querySelectorAll('#personFilterBox input[type="checkbox"]:checked')
-  ).map(el => el.value);
-
-  customerMarkers.forEach(obj => {
-
-    var person = obj.data.person;
-
-    var show = checked.includes(person);
-
-    if (show) {
-      map.addLayer(obj.marker);
-    } else {
-      map.removeLayer(obj.marker);
-    }
-  });
-
-  document.getElementById("recommendBox").style.display = "none";
 }
 
 /* ========================= */
