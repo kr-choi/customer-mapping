@@ -323,13 +323,13 @@ function updateCustomerVisibility() {
   ).map(el => el.value);
 
   // 3. 담당자별 검색 결과 수 초기화
-  var visibleCounts = {};
+var visibleCounts = {};
 
-  Array.from(personSet).forEach(p => {
-    visibleCounts[p] = 0;
-  });
+Array.from(personSet).forEach(p => {
+  visibleCounts[p] = 0;
+});
 
-  var totalVisible = 0;
+var totalVisible = 0;
 
   // 4. 모든 고객의 표시 여부 및 담당자별 수 계산
   customerMarkers.forEach(obj => {
@@ -346,18 +346,18 @@ function updateCustomerVisibility() {
 
     var searchMatch = searchText.includes(keyword);
 
-    if (personMatch && searchMatch) {
+// 검색 결과에 해당하면 담당자별 숫자에 반영
+if (searchMatch) {
+  visibleCounts[c.person]++;
+  totalVisible++;
+}
 
-      map.addLayer(obj.marker);
-
-      visibleCounts[c.person]++;
-      totalVisible++;
-
-    } else {
-
-      map.removeLayer(obj.marker);
-
-    }
+// 지도 마커는 검색 조건과 담당자 체크박스를 모두 반영
+if (personMatch && searchMatch) {
+  map.addLayer(obj.marker);
+} else {
+  map.removeLayer(obj.marker);
+}
 
   });
 
