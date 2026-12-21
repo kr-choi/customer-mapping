@@ -657,6 +657,16 @@ function showNearbyCustomers(center, isCurrentLocation = false) {
       return;
     }
 
+    var routeDist = distanceToSegment(
+      [c.lat, c.lng],
+      [startPoint.lat, startPoint.lng],
+      [endPoint.lat, endPoint.lng]
+    );
+arrivalList.sort((a,b) => a.value - b.value);
+routeList.sort((a,b) => a.value - b.value);
+
+var limitedArrival = arrivalList.slice(0, 3);
+var limitedRoute = routeList.slice(0, 3);
 // GPS 버튼으로 실행한 경우
 if (isCurrentLocation) {
 
