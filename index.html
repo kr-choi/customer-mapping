@@ -258,7 +258,7 @@ function findCustomersNearMe() {
       window.myLocationMarker.bindPopup("현재 내 위치");
 
       // 주변 고객 추천 실행
-      showNearbyCustomers(center);
+showNearbyCustomers(center, true);
 
     },
 
@@ -613,7 +613,7 @@ function addCancelButton() {
   container.appendChild(btn);
 }
 
-function showNearbyCustomers(center) {
+function showNearbyCustomers(center, isCurrentLocation = false) {
 
   nearbyLayer.clearLayers();
 
@@ -667,43 +667,115 @@ routeList.sort((a,b) => a.value - b.value);
 
 var limitedArrival = arrivalList.slice(0, 3);
 var limitedRoute = routeList.slice(0, 3);
-    if (dist < 3) {
+// GPS 버튼으로 실행한 경우
+if (isCurrentLocation) {
 
-      map.addLayer(obj.marker);
-      obj.marker.setIcon(greenIcon);
+  // 현재 위치 기준 5km 이내 고객사만 표시
+  if (dist <= 5) {
 
-      var distText = dist < 1 ? Math.round(dist * 1000)+" m" : dist.toFixed(2)+" km";
+    map.addLayer(obj.marker);
+    obj.marker.setIcon(greenIcon);
 
-      L.circleMarker([c.lat, c.lng], {
-        color: 'red',
-        radius: 8
-      })
-      .bindTooltip(distText, { permanent: true, direction: 'top', offset: [1, -35] })
-      .addTo(nearbyLayer);
+    var distText = dist < 1
+      ? Math.round(dist * 1000) + " m"
+      : dist.toFixed(2) + " km";
 
-      arrivalList.push({ name: c.name, dist: distText, value: dist });
+    L.circleMarker([c.lat, c.lng], {
+      color: 'red',
+      radius: 8
+    })
+    .bindTooltip(distText, {
+      permanent: true,
+      direction: 'top',
+      offset: [1, -35]
+    })
+    .addTo(nearbyLayer);
 
-    } else if (routeDist < 2) {
+    arrivalList.push({
+      name: c.name,
+      dist: distText,
+      value: dist
+    });
 
-      map.addLayer(obj.marker);
-      obj.marker.setIcon(yellowIcon);
+  } else {
 
-      var distText = routeDist < 1 ? Math.round(routeDist * 1000)+" m" : routeDist.toFixed(2)+" km";
+    obj.marker.setIcon(defaultIcon);
+    map.removeLayer(obj.marker);
 
-      L.circleMarker([c.lat, c.lng], {
-        color: 'blue',
-        radius: 8
-      })
-      .bindTooltip(distText, { permanent: true, direction: 'top', offset: [1, -35] })
-      .addTo(nearbyLayer);
+  }
 
-      routeList.push({ name: c.name, dist: distText, value: routeDist });
+} else {
 
-    } else {
-      obj.marker.setIcon(defaultIcon);
-      map.removeLayer(obj.marker);
-    }
-  });
+  // 기존 경로 검색 기능
+  var routeDist = Infinity;
+
+  if (startPoint && endPoint) {
+    routeDist = distanceToSegment(
+      [c.lat, c.lng],
+      [startPoint.lat, startPoint.lng],
+      [endPoint.lat, endPoint.lng]
+    );
+  }
+
+  if (dist < 3) {
+
+    map.addLayer(obj.marker);
+    obj.marker.setIcon(greenIcon);
+
+    var distText = dist < 1
+      ? Math.round(dist * 1000) + " m"
+      : dist.toFixed(2) + " km";
+
+    L.circleMarker([c.lat, c.lng], {
+      color: 'red',
+      radius: 8
+    })
+    .bindTooltip(distText, {
+      permanent: true,
+      direction: 'top',
+      offset: [1, -35]
+    })
+    .addTo(nearbyLayer);
+
+    arrivalList.push({
+      name: c.name,
+      dist: distText,
+      value: dist
+    });
+
+  } else if (routeDist < 2) {
+
+    map.addLayer(obj.marker);
+    obj.marker.setIcon(yellowIcon);
+
+    var distText = routeDist < 1
+      ? Math.round(routeDist * 1000) + " m"
+      : routeDist.toFixed(2) + " km";
+
+    L.circleMarker([c.lat, c.lng], {
+      color: 'blue',
+      radius: 8
+    })
+    .bindTooltip(distText, {
+      permanent: true,
+      direction: 'top',
+      offset: [1, -35]
+    })
+    .addTo(nearbyLayer);
+
+    routeList.push({
+      name: c.name,
+      dist: distText,
+      value: routeDist
+    });
+
+  } else {
+
+    obj.marker.setIcon(defaultIcon);
+    map.removeLayer(obj.marker);
+
+  }
+});
 
   var box = document.getElementById("recommendBox");
 
