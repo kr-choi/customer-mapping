@@ -721,7 +721,9 @@ function clearRoute() {
   document.getElementById("recommendBox").style.display = "none";
 
 customerMarkers.forEach(obj => {
-  obj.marker.setIcon(defaultIcon);
+  obj.marker.setIcon(
+    personIcons[personColorMap[obj.data.person]]
+  );
 });
 
 updateCustomerVisibility();
