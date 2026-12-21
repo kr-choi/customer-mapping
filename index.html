@@ -236,46 +236,6 @@ var routeSummary = null;
 // 기본 마커 색상 설정
 var defaultIcon = new L.Icon.Default();
 
-// 담당자별 13개 고유 색상
-var personColors = [
-  "#E53935", // 1. Red
-  "#1E88E5", // 2. Blue
-  "#8E24AA", // 3. Purple
-  "#FB8C00", // 4. Orange
-  "#00897B", // 5. Teal
-  "#6D4C41", // 6. Brown
-  "#3949AB", // 7. Indigo
-  "#D81B60", // 8. Pink
-  "#7CB342", // 9. Light Green
-  "#546E7A", // 10. Blue Grey
-  "#F4511E", // 11. Deep Orange
-  "#5E35B1", // 12. Deep Purple
-  "#C0CA33"  // 13. Lime
-];
-
-// 색상별 마커 아이콘 생성
-var personIcons = {};
-
-personColors.forEach((color, index) => {
-  personIcons[index] = L.divIcon({
-    className: "",
-    html: `
-      <svg width="30" height="42" viewBox="0 0 30 42"
-           xmlns="http://www.w3.org/2000/svg">
-        <path d="M15 0C6.7 0 0 6.7 0 15
-                 C0 25 15 42 15 42
-                 S30 25 30 15
-                 C30 6.7 23.3 0 15 0Z"
-              fill="${color}" stroke="#ffffff" stroke-width="1.5"/>
-        <circle cx="15" cy="15" r="5.5" fill="#ffffff"/>
-      </svg>
-    `,
-    iconSize: [30, 42],
-    iconAnchor: [15, 42],
-    popupAnchor: [0, -38]
-  });
-});
-
 // 담당자별 색상 매핑
 var personColorMap = {};
 
@@ -302,7 +262,47 @@ var customers = [
 ];
 var personSet = new Set();
 customers.forEach(c => personSet.add(c.person));
+// 담당자별 13개 고유 색상
+var personColors = [
+  "#E53935", // Red
+  "#1E88E5", // Blue
+  "#8E24AA", // Purple
+  "#FB8C00", // Orange
+  "#00897B", // Teal
+  "#6D4C41", // Brown
+  "#3949AB", // Indigo
+  "#D81B60", // Pink
+  "#7CB342", // Light Green
+  "#546E7A", // Blue Grey
+  "#F4511E", // Deep Orange
+  "#5E35B1", // Deep Purple
+  "#C0CA33"  // Lime
+];
 
+// 담당자별 마커 아이콘 생성
+var personIcons = {};
+var personColorMap = {};
+
+Array.from(personSet).forEach((person, index) => {
+
+  var colorIndex = index % personColors.length;
+  var color = personColors[colorIndex];
+
+  personColorMap[person] = colorIndex;
+
+  personIcons[colorIndex] = L.divIcon({
+    className: "",
+    html:
+      '<svg width="30" height="42" viewBox="0 0 30 42" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M15 0C6.7 0 0 6.7 0 15 C0 25 15 42 15 42 S30 25 30 15 C30 6.7 23.3 0 15 0Z" fill="' + color + '" stroke="#ffffff" stroke-width="1.5"/>' +
+      '<circle cx="15" cy="15" r="5.5" fill="#ffffff"/>' +
+      '</svg>',
+    iconSize: [30, 42],
+    iconAnchor: [15, 42],
+    popupAnchor: [0, -38]
+  });
+
+});
 var box = document.getElementById("personFilterBox");
 
 // 담당자별 고객 수 계산
