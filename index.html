@@ -594,10 +594,11 @@ function clearRoute() {
 
   document.getElementById("recommendBox").style.display = "none";
 
-  customerMarkers.forEach(obj => {
-    obj.marker.setIcon(defaultIcon);
-    map.addLayer(obj.marker);
-  });
+customerMarkers.forEach(obj => {
+  obj.marker.setIcon(defaultIcon);
+});
+
+updateCustomerVisibility();
 }
 function toggleFilter() {
   var panel = document.getElementById("filterPanel");
