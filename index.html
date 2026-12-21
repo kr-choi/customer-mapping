@@ -220,6 +220,95 @@ document.getElementById("passInput").addEventListener("keypress", function(e) {
 });
 
 var map = L.map('map').setView([37.5665, 126.9780], 12);
+
+// 현재 위치 기반 주변 고객 찾기
+function findCustomersNearMe() {
+
+  if (!navigator.geolocation) {
+    alert("현재 브라우저에서는 위치정보를 지원하지 않습니다.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+
+    function(position) {
+
+      var lat = position.coords.latitude;
+      var lng = position.coords.longitude;
+
+      var center = L.latLng(lat, lng);
+
+      // 현재 위치로 지도 이동
+      map.setView(center, 14);
+
+      // 기존 현재 위치 마커 제거
+      if (window.myLocationMarker) {
+        map.removeLayer(window.myLocationMarker);
+      }
+
+      // 현재 위치 표시
+      window.myLocationMarker = L.circleMarker(center, {
+        radius: 9,
+        color: "#ffffff",
+        weight: 3,
+        fillColor: "#1976D2",
+        fillOpacity: 1
+      }).addTo(map);
+
+      window.myLocationMarker.bindPopup("현재 내 위치");
+
+      // 주변 고객 추천 실행
+      showNearbyCustomers(center);
+
+    },
+
+    function(error) {
+      alert("현재 위치를 확인할 수 없습니다. 브라우저의 위치정보 권한을 확인해 주세요.");
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0
+    }
+
+  );
+}
+
+
+// 지도 우측 상단에 현재 위치 버튼 추가
+var myLocationControl = L.control({ position: 'topright' });
+
+myLocationControl.onAdd = function(map) {
+
+  var container = L.DomUtil.create('div', 'leaflet-bar');
+  var button = L.DomUtil.create('a', '', container);
+
+  button.innerHTML = '◎';
+  button.href = '#';
+  button.title = '내 위치 주변 5km 고객 찾기';
+
+  button.style.width = '40px';
+  button.style.height = '40px';
+  button.style.lineHeight = '40px';
+  button.style.textAlign = 'center';
+  button.style.fontSize = '24px';
+  button.style.fontWeight = 'bold';
+  button.style.backgroundColor = '#ffffff';
+  button.style.color = '#1976D2';
+
+  L.DomEvent.disableClickPropagation(container);
+
+  L.DomEvent.on(button, 'click', function(e) {
+    L.DomEvent.preventDefault(e);
+    findCustomersNearMe();
+  });
+
+  return container;
+};
+
+myLocationControl.addTo(map);
+
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 
 var startPoint = null;
